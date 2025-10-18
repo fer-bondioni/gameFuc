@@ -476,7 +476,7 @@ export default function QuestionManager() {
                               );
                               return (
                                 <div key={character.id} className="flex items-center space-x-2">
-                                  <span className="text-xs sm:text-sm flex-1">{character.name}:</span>
+                                  <span className="text-xs sm:text-sm flex-1 text-gray-900">{character.name}:</span>
                                   <input
                                     type="number"
                                     min="0"
