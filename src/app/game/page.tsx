@@ -101,15 +101,27 @@ export default function GamePage() {
             onAnswer={async (answerId) => {
               // Store the answer
               const questionId = questions[currentQuestionIndex].id;
-              gameActions.submitAnswer(questionId, answerId);
+              const isLastQuestion = currentQuestionIndex === questions.length - 1;
+              
+              // Store the answer in state without incrementing if it's the last question
+              if (isLastQuestion) {
+                // Just store the answer, don't increment
+                useGameStore.setState((state) => ({
+                  answers: { ...state.answers, [questionId]: answerId },
+                }));
+              } else {
+                // Normal flow: store answer and move to next question
+                gameActions.submitAnswer(questionId, answerId);
+              }
               
               // If this was the last question, calculate result
-              if (currentQuestionIndex === questions.length - 1) {
-                // Get character points for all answers
+              if (isLastQuestion) {
+                // Get character points for all answers (including the one we just added)
+                const allAnswers = { ...answers, [questionId]: answerId };
                 const { data: points } = await supabase
                   .from('character_points')
                   .select('character_id, points')
-                  .in('answer_id', Object.values(answers));
+                  .in('answer_id', Object.values(allAnswers));
                 
                 if (points) {
                   // Sum points for each character
